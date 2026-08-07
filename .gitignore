@@ -1,0 +1,11 @@
+/node_modules
+/.next
+/out
+next-env.d.ts
+.vercel
+.DS_Store
+
+# Credenciales: NUNCA al repositorio.
+.env
+.env.*
+!.env.local.ejemplo

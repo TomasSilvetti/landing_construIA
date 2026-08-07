@@ -1,0 +1,127 @@
+@import "tailwindcss";
+
+html,
+body {
+  /* Arranca CLARO: la secuencia de cómputo lo vira a oscuro por JS. */
+  background: #eef1f7;
+  margin: 0;
+  min-height: 100%;
+}
+
+/* ===== Estilos propios de la landing ===== */
+.landing-root {
+  --bg: #070b16;
+  --bg-2: #0b1322;
+  --surface: #111c30;
+  --navy: #253551;
+  --accent: #5b8cff;
+  --accent-2: #ffb547;
+  --text: #e9edf6;
+  --muted: #8a97b0;
+  --border: rgba(255, 255, 255, 0.08);
+
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-grotesk), system-ui, sans-serif;
+  overflow-x: clip;
+}
+
+.landing-root h1,
+.landing-root h2,
+.landing-root h3,
+.landing-root .font-display {
+  font-family: var(--font-archivo), system-ui, sans-serif;
+  letter-spacing: -0.02em;
+  line-height: 0.98;
+}
+
+.landing-root .mono {
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+}
+
+.text-gradient {
+  background: linear-gradient(100deg, var(--accent) 10%, #9db8ff 50%, var(--accent-2) 120%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* El dolor: rojo. Se usa en la sección del problema. */
+.text-gradient-rojo {
+  background: linear-gradient(100deg, #ff5f5f 5%, #ff8a6b 55%, #ffb08a 120%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* La salida: dorado. Se usa en la sección de la solución. */
+.text-gradient-oro {
+  background: linear-gradient(100deg, #b8860b 0%, #e0a72c 40%, #ffcf5c 75%, #c98f14 115%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Tarjetas del problema: vidrio con temperatura roja. */
+.glass-rojo {
+  background: linear-gradient(180deg, rgba(48, 16, 20, 0.72), rgba(20, 9, 12, 0.82));
+  border: 1px solid rgba(255, 95, 95, 0.28);
+  backdrop-filter: blur(14px);
+  transition: border-color 0.25s, box-shadow 0.25s, transform 0.25s;
+}
+.glass-rojo:hover {
+  border-color: rgba(255, 95, 95, 0.55);
+  box-shadow: 0 0 0 1px rgba(255, 95, 95, 0.18), 0 18px 50px -12px rgba(255, 60, 60, 0.35);
+  transform: translateY(-2px);
+}
+
+.reveal {
+  will-change: transform, opacity;
+}
+
+.blueprint-grid {
+  background-image:
+    linear-gradient(rgba(91, 140, 255, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(91, 140, 255, 0.06) 1px, transparent 1px);
+  background-size: 44px 44px;
+  mask-image: radial-gradient(ellipse 80% 60% at 50% 40%, #000 30%, transparent 75%);
+}
+
+.glass {
+  background: linear-gradient(180deg, rgba(13, 23, 48, 0.82), rgba(7, 11, 22, 0.86));
+  border: 1px solid var(--border);
+  backdrop-filter: blur(14px);
+}
+
+/* Navbar: cambia de piel con el tema. `--nav-k` va de 0 (oscuro) a 1 (claro)
+   y lo escribe SecuenciaComputo junto con el resto de las variables. */
+.nav-glass {
+  background: color-mix(in srgb, rgba(255, 255, 255, 0.88) calc(var(--nav-k, 0) * 100%),
+              rgba(13, 23, 48, 0.85));
+  border: 1px solid color-mix(in srgb, rgba(16, 24, 43, 0.10) calc(var(--nav-k, 0) * 100%),
+          rgba(255, 255, 255, 0.08));
+  box-shadow: 0 10px 34px -10px rgba(16, 24, 43, calc(var(--nav-k, 0) * 0.28));
+  backdrop-filter: blur(14px);
+}
+.nav-link {
+  color: color-mix(in srgb, #43506b calc(var(--nav-k, 0) * 100%), #8a97b0);
+}
+.nav-link:hover {
+  color: color-mix(in srgb, #10182b calc(var(--nav-k, 0) * 100%), #ffffff);
+}
+.nav-marca {
+  color: color-mix(in srgb, #10182b calc(var(--nav-k, 0) * 100%), #e9edf6);
+}
+
+@keyframes float-pulse {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+
+.scroll-hint {
+  animation: float-pulse 2.2s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scroll-hint { animation: none; }
+}
