@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { put, head } from "@vercel/blob";
+import { put, head, getDownloadUrl } from "@vercel/blob";
 
 /**
  * Contenido editable de la landing (textos, videos y encuadres).
@@ -20,7 +20,7 @@ export async function GET() {
     const info = await head(ARCHIVO).catch(() => null);
     if (!info) return NextResponse.json({ ok: true, contenido: null });
     // `head` da la URL; el contenido se baja de ahí.
-    const r = await fetch(info.url, { cache: "no-store" });
+    const r = await fetch(getDownloadUrl(info.url), { cache: "no-store" });
     const contenido = await r.json();
     return NextResponse.json(
       { ok: true, contenido, actualizado: info.uploadedAt },
@@ -43,7 +43,8 @@ export async function POST(req: Request) {
   }
   try {
     await put(ARCHIVO, JSON.stringify(cuerpo.contenido), {
-      access: "public",
+      // El store es privado: el contenido se lee desde el servidor, con token.
+      access: "private",
       contentType: "application/json",
       addRandomSuffix: false,
       allowOverwrite: true,
