@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { useEdicionCruda, setPrevia } from "./edicion";
-import { descargarRespaldo, restaurarRespaldo, guardarEnHistorial, leerHistorial } from "./respaldo";
+import { useEdicionCruda, setPrevia, claveGuardada } from "./edicion";
+import { descargarRespaldo, restaurarRespaldo, guardarEnHistorial, leerHistorial, publicar } from "./respaldo";
 import {
   iniciarHistorial, registrarCambio, deshacer, rehacer,
   sePuedeDeshacer, sePuedeRehacer,
@@ -19,6 +19,17 @@ export default function BarraRespaldo() {
   const visible = useEdicionCruda();
   const [previa, setPreviaLocal] = useState(false);
   const [pasos, setPasos] = useState({ atras: false, adelante: false });
+  const [publicando, setPublicando] = useState<"no" | "yendo" | "ok" | "error">("no");
+
+  const alPublicar = async () => {
+    setPublicando("yendo");
+    const r = await publicar(claveGuardada());
+    setPublicando(r.ok ? "ok" : "error");
+    if (!r.ok) alert(r.error === "Contraseña incorrecta"
+      ? "Volvé a entrar por /editor: la sesión venció."
+      : `No se pudo publicar: ${r.error}`);
+    setTimeout(() => setPublicando("no"), 2600);
+  };
   const [guardado, setGuardado] = useState<number | null>(null);
   const [historial, setHistorial] = useState(0);
   const archivoRef = useRef<HTMLInputElement>(null);
@@ -103,6 +114,24 @@ export default function BarraRespaldo() {
         {guardado ? "Guardado" : "Sin cambios"}
         {historial > 0 && <span className="ml-1 opacity-60">· {historial} versiones</span>}
       </span>
+
+      <span className="mx-1 h-4 w-px bg-white/10" />
+
+      <button
+        onClick={alPublicar}
+        disabled={publicando === "yendo"}
+        title="Sube los cambios al servidor para que los vea todo el mundo. Hasta que no publiques, solo se ven en este navegador."
+        className="rounded-md px-2.5 py-1 text-[11px] font-bold transition-colors disabled:opacity-60"
+        style={{
+          background: publicando === "ok" ? "#7ee3c6" : publicando === "error" ? "#ff6b6b" : "#ffd166",
+          color: "#06122e",
+        }}
+      >
+        {publicando === "yendo" ? "Publicando…"
+          : publicando === "ok" ? "✓ Publicado"
+          : publicando === "error" ? "✕ Falló"
+          : "🌐 Publicar"}
+      </button>
 
       <span className="mx-1 h-4 w-px bg-white/10" />
 

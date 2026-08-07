@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { CONTRASENA, leerEdicion, setEdicion } from "@/components/landing/edicion";
+import { leerEdicion, setEdicion, verificarClave } from "@/components/landing/edicion";
 import { descargarRespaldo, restaurarRespaldo, leerHistorial } from "@/components/landing/respaldo";
 
 /**
@@ -22,9 +22,14 @@ export default function PaginaEditor() {
     setVersiones(leerHistorial().length);
   }, []);
 
-  const entrar = (e: React.FormEvent) => {
+  const [verificando, setVerificando] = useState(false);
+
+  const entrar = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (clave === CONTRASENA) { setEntro(true); setError(false); }
+    setVerificando(true);
+    const ok = await verificarClave(clave);
+    setVerificando(false);
+    if (ok) { setEntro(true); setError(false); }
     else { setError(true); setClave(""); }
   };
 
@@ -54,9 +59,10 @@ export default function PaginaEditor() {
             {error && <p className="mt-2 text-xs text-[#ff8a8a]">Contraseña incorrecta.</p>}
             <button
               type="submit"
-              className="mt-4 w-full rounded-xl bg-[#5b8cff] py-2.5 font-semibold text-white transition-transform hover:scale-[1.02]"
+              disabled={verificando}
+              className="mt-4 w-full rounded-xl bg-[#5b8cff] py-2.5 font-semibold text-white transition-transform hover:scale-[1.02] disabled:opacity-60"
             >
-              Entrar
+              {verificando ? "Verificando…" : "Entrar"}
             </button>
           </form>
         ) : (

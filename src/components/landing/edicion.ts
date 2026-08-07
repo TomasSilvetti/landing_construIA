@@ -7,12 +7,31 @@ import { useEffect, useState } from "react";
  * guardado en el navegador; la landing lo lee para mostrar (o no) las
  * herramientas y habilitar la manipulación directa.
  *
- * OJO: esto NO es seguridad. La contraseña vive en el bundle del cliente y
- * cualquiera que mire el código la ve. Es una traba para que la landing
- * publicada no muestre las herramientas por accidente, nada más.
+ * La contraseña se valida en el servidor (`/api/editor/auth`) contra una
+ * variable de entorno: nunca viaja al navegador. Lo que sí queda guardado acá
+ * es la clave escrita, porque hace falta para firmar cada publicación.
  */
 const CLAVE = "edicionLanding";
-export const CONTRASENA = "construia";
+const CLAVE_PASS = "edicionClave";
+
+/** Verifica la contraseña contra el servidor. */
+export async function verificarClave(clave: string): Promise<boolean> {
+  try {
+    const r = await fetch("/api/editor/auth", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ clave }),
+    });
+    const d = await r.json();
+    if (d.ok) { try { sessionStorage.setItem(CLAVE_PASS, clave); } catch { /* bloqueado */ } }
+    return !!d.ok;
+  } catch { return false; }
+}
+
+/** La clave de esta sesión, para firmar la publicación. */
+export const claveGuardada = () => {
+  try { return sessionStorage.getItem(CLAVE_PASS) ?? ""; } catch { return ""; }
+};
 
 export const edicion = { activa: false, previa: false };
 

@@ -15,7 +15,7 @@ import ModalDemo from "./ModalDemo";
 import EditorTextos from "./EditorTextos";
 import EditorVideos from "./EditorVideos";
 import BarraRespaldo from "./BarraRespaldo";
-import { cargarTodo } from "./respaldo";
+import { cargarTodo, cargarDelServidor } from "./respaldo";
 import { Nav, ProgressBar, Hero } from "./sections";
 
 // Motor de fondo de la landing:
@@ -50,7 +50,10 @@ export default function LandingClient() {
   const [, redibujar] = useState(0);
 
   useEffect(() => {
+    // Primero lo del navegador (instantáneo) y después lo publicado, que es
+    // la fuente de verdad para cualquier visitante.
     cargarTodo();
+    cargarDelServidor().then((hubo) => { if (hubo) redibujar((n) => n + 1); });
     const alCambiar = () => redibujar((n) => n + 1);
     window.addEventListener("textos-cambiaron", alCambiar);
     window.addEventListener("videos-cambiaron", alCambiar);

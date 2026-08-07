@@ -117,6 +117,35 @@ export function leerHistorial(): Respaldo[] {
   try { return JSON.parse(localStorage.getItem(CLAVE_HIST) ?? "[]"); } catch { return []; }
 }
 
+/**
+ * Trae el contenido publicado en el servidor y lo aplica. Es lo que hace que
+ * lo editado se vea en cualquier navegador, no solo en el que editó.
+ */
+export async function cargarDelServidor(): Promise<boolean> {
+  try {
+    const r = await fetch("/api/contenido", { cache: "no-store" });
+    const d = await r.json();
+    if (!d?.contenido) return false;
+    aplicarRespaldo(d.contenido as Respaldo);
+    return true;
+  } catch { return false; }
+}
+
+/** Publica el estado actual para que lo vean todos. */
+export async function publicar(clave: string): Promise<{ ok: boolean; error?: string }> {
+  try {
+    const r = await fetch("/api/contenido", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ clave, contenido: armarRespaldo() }),
+    });
+    const d = await r.json();
+    return d.ok ? { ok: true } : { ok: false, error: d.error ?? "No se pudo publicar" };
+  } catch (e) {
+    return { ok: false, error: (e as Error).message };
+  }
+}
+
 /** Aplica todo lo guardado. Se llama una sola vez, al montar la landing. */
 export function cargarTodo() {
   cargarTextosGuardados();
